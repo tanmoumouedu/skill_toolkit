@@ -1,0 +1,12 @@
+.kilo
+.zcode
+test-artifacts/
+node_modules/
+# 生成器专用面：产物支不携带
+/checks/
+/spec/
+mcp/tests/
+# dev-only 工作流/脚本：main 不保留会在 main 触发检查/强推 dev 的项
+/.github/workflows/checks.yml
+/.github/workflows/sync-upstream.yml
+/.github/scripts/sync-upstream.sh
