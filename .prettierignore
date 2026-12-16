@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+spec/
+.kilo/
+.zcode/
+test-artifacts/
+kilocode/
+codebuddy/
+zcode/
+skills/runtime-*/
+.github/assets/badges/

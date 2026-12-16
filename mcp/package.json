@@ -1,0 +1,24 @@
+{
+  "name": "plan-governor-mcp",
+  "version": "6.3.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "commonjs",
+  "description": "双实例能力绑定 + 恒定最严档执法的受控终端与受控写/租约/台账 MCP server（零外部依赖）",
+  "main": "plan-governor.js",
+  "scripts": {
+    "test": "node tests/run-suite.mjs",
+    "test:serial": "node tests/run-suite.mjs --serial",
+    "test:contract": "node --test tests/state-contract-selftest.mjs",
+    "test:regress": "node tests/plan-governor-regress.mjs",
+    "test:closure": "node tests/verify-commit-closure-helper-selftest.mjs",
+    "test:policy": "node tests/whitelist-audit.mjs",
+    "test:ledger": "node tests/ledger-scan-selftest.mjs",
+    "test:surface": "node tests/lease-surface-lock-selftest.mjs",
+    "probe": "node tests/live-probe.mjs",
+    "probe:sandbox": "node tests/sandbox-probe.mjs",
+    "webui": "node webui.js"
+  }
+}

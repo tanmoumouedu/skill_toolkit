@@ -1,0 +1,17 @@
+{
+  "name": "skill-toolkit-checks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "规程文档常驻不变式检查（零依赖，仅用 Node 内置模块）。",
+  "scripts": {
+    "test": "node run-suite.mjs",
+    "test:serial": "node run-suite.mjs --serial",
+    "test:sync-cleanup": "node --test sync-cleanup-workflow.test.mjs",
+    "test:static": "node selftest.mjs && node governance-schema-selftest.mjs && node execution-trace-selftest.mjs && node run.mjs && node command-boundary-parity-selftest.mjs && node schema-rule-executor-selftest.mjs && node tool-table-parity-selftest.mjs && node ledger-receipt-depth-selftest.mjs && node build-agents-selftest.mjs && node platform-inventory-selftest.mjs && node final-review-contract-selftest.mjs && node replacement-contract-selftest.mjs && node plan-files-selftest.mjs && node publish-products-selftest.mjs && node branch-parity-selftest.mjs && node set-agnes-config-selftest.mjs && node test-chain-coverage-selftest.mjs && node run-suite-selftest.mjs",
+    "test:badges": "node build-status-badges-selftest.mjs",
+    "test:workflows": "node bot-labeler-workflow-selftest.mjs && node auto-fill-pr-workflow-selftest.mjs && node --test sync-cleanup-workflow.test.mjs",
+    "test:client": "node gh-client-selftest.mjs",
+    "test:e2e": "node scoped-edit-mode-selftest.mjs && node --test golden-behavior.test.mjs"
+  }
+}

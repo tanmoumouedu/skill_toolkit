@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 2,
+  "risk": {
+    "basisKey": "RISK_BASIS",
+    "basisFormat": "RISK_BASIS=<Files>|<是|否>|<是|否>|<是|否>|<是|否>",
+    "tierKey": "RISK_TIER",
+    "routine": { "maxFiles": 3, "codeOrConfig": false, "enforcementOrSecurity": false, "externalSideEffect": false, "crossModule": false },
+    "fallbackTier": "GOVERNED"
+  },
+  "reviewDepths": {
+    "light": { "maxFiles": 3, "docsOnly": true },
+    "standard": { "minFiles": 4, "maxFiles": 10 },
+    "deep": { "minFiles": 11, "crossModule": true }
+  },
+  "runtimeProfiles": {
+    "execution": { "bootstrapMaxNonWhitespace": 1755, "productMaxBytes": 8000, "packMaxBytes": 22000, "alwaysOnTokens": [] },
+    "plan-writer": { "bootstrapMaxNonWhitespace": 1755, "productMaxBytes": 8000, "packMaxBytes": 41143, "alwaysOnTokens": ["报告路径："] },
+    "plan-reviewer": { "bootstrapMaxNonWhitespace": 1755, "productMaxBytes": 8000, "packMaxBytes": 35000, "alwaysOnTokens": ["报告路径："] },
+    "pr-reviewer": { "bootstrapMaxNonWhitespace": 1755, "productMaxBytes": 8000, "packMaxBytes": 33291, "alwaysOnTokens": ["报告路径："] }
+  },
+  "platformLoaders": {
+    "kilocode": "调用 skill 工具加载 RUNTIME_PACK frontmatter.name",
+    "codebuddy": "调用 use_skill 加载 RUNTIME_PACK frontmatter.name；仓库级 `skills/` 缺该 pack 改读 `~/.codebuddy/skills/` 下同名 pack（双路径回退，禁止第三路径）",
+    "zcode": "使用 Read 通读 RUNTIME_PACK 路径；仓库级 `skills/` 目录缺失该 pack 时，改从用户级技能目录 `~/.zcode/skills/<同名 pack 相对路径>` 读取（双路径回退，禁止第三路径）"
+  },
+  "artifactNames": {
+    "plan": ".kilo/plans/<plan-id>.md",
+    "evidence": ".kilo/plans/test-evidence/<plan-id>-test-evidence.md",
+    "shadowDraft": ".kilo/plans/review/<plan-id>-shadow-draft.md",
+    "shadowR1": ".kilo/plans/review/<plan-id>-shadow-plan.md",
+    "shadowR2": ".kilo/plans/review/<plan-id>-r2-shadow-plan.md",
+    "prR1": ".kilo/plans/pr-review/<plan-id>-pr-review.md",
+    "prR2": ".kilo/plans/pr-review/<plan-id>-r2-pr-review.md",
+    "lease": ".kilo/plans/<plan-id>.<role>.lease.md"
+  },
+  "toolInvocation": {
+    "kilocode": "plan-governor-<instance>_<tool>",
+    "codebuddy": "mcp_call_tool(serverName, toolName, arguments)",
+    "zcode": "mcp__plan-governor-<instance>__<tool>"
+  },
+  "executionTrace": {
+    "schemaVersion": 1,
+    "linePrefix": "EXECUTION_TRACE=",
+
+    "version": 1,
+    "resultEnum": ["T", "U", "BLOCKED", "SKIP", "E", "F"],
+    "assertionEnum": ["PASS", "FAIL", "UNVERIFIED", "INFO"],
+    "phaseEnum": ["PLAN", "EXEC", "REVIEW", "PR_REVIEW"],
+    "reviewModeEnum": ["single", "cumulative", "N/A"],
+    "roleEnum": ["main", "plan-writer", "pr-reviewer", "human"],
+    "channelEnum": ["mcp-exec", "mcp-sandbox", "host-terminal", "read-only-probe", "controlled-write"],
+    "worktreeHash": {
+      "algorithm": "sha256",
+      "exclude": [".kilo/"],
+      "inputs": ["git status --short -uall", "git diff --no-ext-diff --no-textconv", "git diff --cached --no-ext-diff --no-textconv", "untracked-path-and-byte-digest"]
+    },
+    "lastWinsKey": ["clause", "op", "ctx.head", "ctx.worktree", "ctx.phase", "ctx.reviewMode"],
+    "requiredKeys": ["v", "trace_id", "clause", "op", "ctx", "channel", "result", "assertion", "observed", "expected", "at"],
+    "optionalKeys": ["command", "exit", "evidence", "reason", "blocker", "artifact_sha256"],
+    "contextKeys": ["head", "worktree", "phase", "reviewMode", "riskTier", "role"],
+    "requiredOps": [
+      { "clause": "branch-surgery.git-version", "op": "git-version", "phase": "EXEC", "reviewMode": "N/A", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=branch-surgery.git-version/git-version", "expected": { "minVersion": "2.40", "atLeast": true }, "ctxIgnore": ["ctx.head", "ctx.worktree"] },
+      { "clause": "branch-surgery.merge-unique", "op": "merge-unique", "phase": "EXEC", "reviewMode": "N/A", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=branch-surgery.merge-unique/merge-unique", "expected": { "mergeTopologyPreserved": true, "uniqueModsChecked": true } },
+      { "clause": "branch-surgery.merge-tree", "op": "merge-tree", "phase": "EXEC", "reviewMode": "N/A", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=branch-surgery.merge-tree/merge-tree", "expected": { "conflict": false, "treeOidCount": 1 } },
+      { "clause": "branch-surgery.rebase-m-count", "op": "rebase-m-count", "phase": "EXEC", "reviewMode": "N/A", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=branch-surgery.rebase-m-count/rebase-m-count", "expected": { "replayCommitSetVerified": true } },
+      { "clause": "branch-surgery.z-ntfs-collision", "op": "z-ntfs-collision", "phase": "EXEC", "reviewMode": "N/A", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=branch-surgery.z-ntfs-collision/z-ntfs-collision", "expected": { "rawPaths": true, "caseNormalizedSegments": true, "collisionChecked": true, "backedUp": true } },
+      { "clause": "plan-writer.dispatch-selection", "op": "dispatch-selection", "phase": "EXEC", "reviewMode": "single", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=plan-writer.dispatch-selection/dispatch-selection", "expected": { "modeConsistentWithHead": true } },
+      { "clause": "plan-writer.dispatch-selection", "op": "dispatch-selection", "phase": "EXEC", "reviewMode": "cumulative", "assertion": "PASS", "trigger": "EXECUTION_TRACE_REQUIRED=plan-writer.dispatch-selection/dispatch-selection", "expected": { "modeConsistentWithHead": true } },
+      { "clause": "pr-reviewer.fixture-rerun", "op": "fixture-rerun", "phase": "PR_REVIEW", "reviewMode": "ANY", "assertion": "UNVERIFIED", "trigger": "EXECUTION_TRACE_REQUIRED=pr-reviewer.fixture-rerun/fixture-rerun", "expected": { "blockedBy": "readonly" } }
+    ]
+  },
+    "alwaysOnTokens": [
+      "本计划文件本身不等于执行授权",
+      "未见红严禁开工",
+      "Files",
+      "Git 写二次确认",
+      "PR-Reviewer Gate"
+    ],
+    "ruleExecutor": {
+      "rules": [
+        {
+          "id": "codebuddy-loader-text",
+          "kind": "required_text",
+          "scope": "^codebuddy/agents/.*\\.md$",
+          "value": "调用 use_skill 加载 RUNTIME_PACK frontmatter.name",
+          "msg": "CodeBuddy generated agent must use schema loader text"
+        },
+        {
+          "id": "ledger-nonzero-go-forbidden",
+          "kind": "forbidden_cooccurrence",
+          "scope": ".*",
+          "first": "^LEDGER_SCAN=[1-9][0-9]*$",
+          "second": "^VERDICT:[ \\t]*GO[ \\t]*$",
+          "msg": "nonzero LEDGER_SCAN and GO are forbidden outside code fences; ERRATA-compliant in-fence co-occurrence is allowed"
+        },
+        {
+          "id": "command-boundary-single-source",
+          "kind": "required_all_tokens",
+          "scope": "^skills/(?:plan-file-first|pwsh-gnu-bridge)/SKILL\\.md$",
+          "values": [
+            "命令边界总表",
+            "mcp/plan-governor.js",
+            "ALLOW_KEYS",
+            "DENY_KEYS",
+            "FORBIDDEN_KEYS",
+            "checks/command-boundary-parity.mjs"
+          ],
+          "msg": "command-boundary skill docs must keep the single-source pointer"
+        },
+        {
+          "id": "command-boundary-structure-anchor",
+          "kind": "required_all_tokens",
+          "scope": "^skills/(?:plan-file-first|pwsh-gnu-bridge)/SKILL\\.md$",
+          "values": [
+            "spec/anchor-library/command-structure-gates.md",
+            "command-boundary-structure-gate"
+          ],
+          "msg": "command-boundary skill docs must reference the shared structure anchor"
+        },
+        {
+          "id": "command-boundary-full-table-forbidden",
+          "kind": "forbidden_pattern",
+          "scope": "^(?:skills/(?:plan-file-first|pwsh-gnu-bridge)/SKILL\\.md|skills/runtime-[a-z]+-(?:plan-writer|plan-reviewer|pr-reviewer|execution)-governance/SKILL\\.md|(?:kilocode|codebuddy|zcode)/(?:AGENTS\\.md|agents/[^/]+\\.md))$",
+          "value": "^[ \\t]*-[ \\t]*(?:\\*\\*)?(?:允许|拒绝|禁入|allow|deny)(?:\\*\\*)?[ \\t]*[：:]",
+          "msg": "command-boundary skill docs and generated runtime docs must not reproduce the old full key table labels"
+        },
+        {
+          "id": "command-boundary-generated-routine-fast",
+          "kind": "required_all_tokens",
+          "scope": "^(?:kilocode|codebuddy|zcode)/(?:AGENTS\\.md|agents/[^/]+\\.md)$",
+          "values": [
+            "RUNTIME_PROFILE=",
+            "RUNTIME_PACK=",
+            "RISK_TIER=ROUTINE",
+            "RISK_TIER=GOVERNED",
+            "ROUTINE_LOAD_PACK=no",
+            "GOVERNED_LOAD_PACK=yes",
+            "不加载 runtime pack",
+            "档位放宽不豁免核查面"
+          ],
+          "msg": "generated runtime entries must declare ROUTINE fast pack loading and GOVERNED pack loading"
+        }
+      ]
+    }
+  }

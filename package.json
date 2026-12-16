@@ -1,0 +1,37 @@
+{
+  "name": "skill-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "跨工具 agent/skill 规程集与 MCP 受控终端（适配 Kilo Code / ZCode / CodeBuddy 三端；运行时零依赖，开发态 lint 工具链为 devDependencies，不投影交付物）。",
+  "scripts": {
+    "test": "npm test --prefix checks && npm test --prefix mcp",
+    "test:final-gate": "npm test --prefix checks && npm test --prefix mcp && node checks/build-agents.mjs --check",
+    "prepare": "husky",
+    "lint:md": "markdownlint-cli2 --config .markdownlint.json",
+    "lint:js": "eslint \"**/*.{js,mjs,cjs}\"",
+    "lint": "npm run lint:md && npm run lint:js",
+    "format": "prettier --write README.md",
+    "format:check": "prettier --check README.md"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "markdownlint-cli2": "0.24.2",
+    "prettier": "3.10.2"
+  },
+  "lint-staged": {
+    "spec/**/*.md": [
+      "markdownlint-cli2 --fix --no-globs"
+    ],
+    "*.{js,mjs,cjs}": [
+      "eslint --fix"
+    ],
+    "README.md": [
+      "prettier --write"
+    ]
+  }
+}

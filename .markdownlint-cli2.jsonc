@@ -1,0 +1,14 @@
+{
+  "globs": ["spec/**/*.md", "*.md", "skills/**/*.md"],
+  "ignores": [
+    "skills/runtime-*/**",
+    "kilocode/**",
+    "codebuddy/**",
+    "zcode/**",
+    "node_modules/**",
+    ".kilo/**",
+    ".zcode/**",
+    "test-artifacts/**",
+    ".github/assets/badges/**"
+  ]
+}

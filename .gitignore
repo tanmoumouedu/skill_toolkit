@@ -1,0 +1,15 @@
+.kilo
+.zcode
+test-artifacts/
+node_modules/
+# 生成态产物：dev 现生成、不跟踪，交给 products 支跟踪
+kilocode/AGENTS.md
+kilocode/agents/
+codebuddy/AGENTS.md
+codebuddy/agents/
+zcode/AGENTS.md
+zcode/agents/
+skills/runtime-*/
+.github/assets/badges/
+# provenance（仅追溯，非业务契约）
+PRODUCTS-MANIFEST.json

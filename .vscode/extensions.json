@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "coderabbit.coderabbit-vscode",
+        "github.vscode-pull-request-github",
+        "mhutchie.git-graph",
+        "donjayamanne.githistory",
+        "kilocode.kilo-code",
+        "Tencent-Cloud.coding-copilot"
+    ]
+}

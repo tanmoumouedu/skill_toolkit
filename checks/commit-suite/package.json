@@ -1,0 +1,7 @@
+{
+  "name": "skill-toolkit-isolated-commit-suite",
+  "private": true,
+  "scripts": {
+    "test": "node ../build-agents.mjs && node ../build-agents.mjs --check && npm test --prefix ../.. && npm --prefix ../.. run lint"
+  }
+}

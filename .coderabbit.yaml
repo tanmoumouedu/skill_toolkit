@@ -1,0 +1,74 @@
+# .coderabbit.yaml
+language: "zh-CN" # 强制使用中文回答
+
+# CodeRabbit V2: 关闭自动代码规范学习，避免把本仓过程治理文档（AGENTS.md / SKILL.md）
+#   当成业务代码风格的审查依据。审查规范仍由下方 path_instructions 明确提供。
+knowledge_base:
+  code_guidelines:
+    enabled: false
+
+reviews:
+  profile: "quiet"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+
+  # 0. 【关键】解除 base≠默认分支 的自动审查跳过：默认分支 hub 天然被审，
+  #    base_branches 为「在默认分支之外追加」语义，故只需列出 PR 模拟沙盒的 base=wip。
+  #    不加这一段，CodeRabbit 对 base=wip 的 PR 恒回 “Auto reviews are disabled on
+  #    base/target branches other than the default branch.”
+  #    开源仓库出于安全只读 base 分支的本文件、忽略 PR head 分支版本
+  #    （CodeRabbit 原文警告：only the configuration from the base branch is applied for
+  #    open source repositories）。本 PR base=wip，故此文件必须随 overlay 落到 wip 才生效；
+  #    hub 上这份是 overlay 源 + hub-base PR 的治理副本，两头都要有（缺 wip 那份＝审查被跳过）。
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^wip$" # 锚定精确匹配，避免误伤任何含 wip 子串的其他分支名
+      - "^dev$" # 生成器支：功能 PR 目标，追加自动审查（默认分支之外）
+
+  # 1. 彻底关掉那些制造噪音的无关工具
+  tools:
+    languagetool:
+      enabled: false # 关掉拼写和语病挑刺
+    markdownlint:
+      enabled: false # 关掉 markdown 格式微调
+
+  # 2. Docstring 覆盖率 pre-merge 检查开关（reviews.tools.docstring 非 schema 合法键，
+  #    官方支持的关闭路径为 reviews.pre_merge_checks.docstrings.mode）
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+  finishing_touches:
+    docstrings:
+      enabled: false
+
+  # 3. 只排除过程目录、依赖/缓存、生成物与测试产物；不写正向白名单，
+  #    确保 spec/、checks/、mcp/、手写 skills/ 与根配置仍会进入审查。
+  path_filters:
+    - "!**/.kilo/**"
+    - "!**/.zcode/**"
+    - "!**/node_modules/**"
+    - "!**/.cache/**"
+    - "!**/test-artifacts/**"
+    - "!**/coverage/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/out/**"
+    - "!**/*.png"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!**/yarn.lock"
+    - "!**/pnpm-lock.yaml"
+    - "!codebuddy/**"
+    - "!kilocode/**"
+    - "!zcode/**"
+    - "!skills/runtime-*/**"
+
+  # 4. 只保留按痛点追加的审查导语；少评论、高信噪比由 reviews.profile: quiet 控制。
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        对抗式审查真实运行时缺陷与权限边界；忽略格式、Docstring 与纯措辞偏好。
+        仅在 Critical / Major 风险成立时发表行内评论；同一文件的次要问题合并为一条或忽略。

@@ -1,0 +1,67 @@
+name: Sync Upstream & Spawn Staging Branch
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # 在默认分支 hub 上永久生效
+  # staging/mirror 绑定收敛：dispatch 不提供 staging_branch/mirror_branch 自定义覆盖——
+    #   cleanup（pr-cleanup-reset.yml）的触发条件硬编码 base.ref == 'wip'、镜像重置仅读
+    #   vars.MIRROR_BRANCH，dispatch 自定义值会让「发布落自定义沙盒/镜像、清理只认 wip/vars 值」
+    #   双侧失配（自定义 staging 合并后清理永不触发；自定义镜像发布后清理重置回 vars 值）。
+    #   发布与清理共用同一镜像/沙盒配置：STAGING_BRANCH 固定 'wip'，MIRROR_BRANCH 仅 vars 解析。
+  workflow_dispatch:
+    inputs:
+      upstream_repo:
+        description: '上游仓库 (owner/repo)；留空则自动探测 fork parent，或回退仓库变量 UPSTREAM_REPO'
+      upstream_branch:
+        description: '上游同步源分支；留空则回退仓库变量 UPSTREAM_BRANCH，再兜底 dev'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+# 并发防护：sync 与 cleanup 都强推 wip——并发运行可互相覆盖
+#   （cleanup 的回退推送被随后的 sync 重建覆盖，或反之）。同组串行 + 不取消运行中任务，
+#   保证「先完成的写入不被后完成者基于过期状态覆盖」，顺序由队列保持。
+concurrency:
+  group: ephemeral-staging-${{ github.repository }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  sync-and-spawn:
+    runs-on: ubuntu-latest
+    # hub environment：GH_TOKEN_PAT（PUSH_TOKEN）经 environment secret 供给——分支策略把该 PAT
+    #   的授权范围钉死在受保护分支；未绑定 environment 时仓库级 secret 对任意 ref 的
+    #   workflow_dispatch 全量可见。environment 分支策略本身＝人类 Settings 动作（与本仓
+    #   pr-cleanup-reset.yml 既有「收敛为 hub environment secret」注释同源）。
+    environment: hub
+    steps:
+      - name: Checkout Control Branch (default branch)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git Bot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch Upstream & Provision Ephemeral Branch wip
+        env:
+          UPSTREAM_REPO: ${{ inputs.upstream_repo || vars.UPSTREAM_REPO }}
+          GH_TOKEN_PAT: ${{ secrets.PUSH_TOKEN }} # 带 workflow 作用域的 PAT；未配置时为空，回退 GITHUB_TOKEN
+          # upstream fetch 独立只读凭证（可选）——对上游仓库仅授读取权限的 fine-grained PAT；
+          #   未配置时为空，upstream fetch 保持匿名（公开上游）；与 PUSH_TOKEN 同经 hub environment 供给。
+          UPSTREAM_FETCH_TOKEN: ${{ secrets.UPSTREAM_FETCH_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          UPSTREAM_BRANCH: ${{ inputs.upstream_branch || vars.UPSTREAM_BRANCH || 'dev' }}
+          # 镜像/沙盒绑定与 pr-cleanup-reset.yml 同源（cleanup 触发硬编码 base.ref == 'wip'、
+          #   MIRROR_BRANCH 仅 vars 解析）：不接受 dispatch 自定义，双侧零失配。
+          MIRROR_BRANCH: ${{ vars.MIRROR_BRANCH || 'dev' }}
+          STAGING_BRANCH: 'wip'
+          # 1268：控制面 ref 注入（与 pr-cleanup-reset.yml 同键名）；脚本侧 ${CONTROL_REF:-hub} 同源兜底。
+          CONTROL_REF: ${{ vars.CONTROL_REF || 'hub' }}
+        # 业务逻辑已外置到 .github/scripts/sync-upstream.sh（CI 引擎只负责环境/密钥/触发）；
+        # 事件/密钥数据全经上方 env: 注入，run 行零 ${{ }} 内联插值（反注入闸）。
+        run: bash .github/scripts/sync-upstream.sh
